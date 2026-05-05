@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction To HTML | Learning with Mr.Whyte</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root { --primary: #4a90e2; --success: #2ecc71; --warning: #f39c12; --danger: #e74c3c; --purple: #9b59b6; --bg: #f0f4f8; --dark: #2c3e50; }
+        body, html { margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; height: 100%; background-color: var(--bg); }
+
+        /* --- FRONT PAGE --- */
+        #front-page {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
+            text-align: center; position: fixed; width: 100%; z-index: 3000; transition: transform 0.6s ease-in-out;
+        }
+        .bio-card { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 30px; border-radius: 20px; max-width: 450px; margin: 20px; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+        /* --- CLASSROOM --- */
+        #navbar { position: fixed; top: 0; width: 100%; height: 60px; background: white; display: none; align-items: center; padding: 0 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 4000; }
+        #classroom { display: none; padding: 100px 20px 40px; }
+        #progress-bar { position: fixed; top: 60px; left: 0; width: 100%; height: 8px; background: #ddd; z-index: 4000; }
+        #fill { height: 100%; width: 0%; background: var(--success); transition: 0.5s; }
+
+        .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; max-width: 1100px; margin: auto; }
+        .card { background: white; border-radius: 20px; padding: 30px; border: 2px solid #eee; cursor: pointer; text-align: center; border-top: 8px solid var(--primary); transition: 0.3s; }
+        .locked { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+
+        /* --- LESSON OVERLAY --- */
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; z-index: 5000; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 40px 0; }
+        .content-window { background: white; width: 90%; max-width: 800px; padding: 40px; border-radius: 25px; position: relative; margin: auto; }
+        .video-box { background: #000; border-radius: 15px; margin: 20px 0; overflow: hidden; }
+        video { width: 100%; display: block; }
+        
+        /* MCQ STYLING */
+        .quiz-item { background: #fff9e6; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 5px solid var(--warning); }
+        .option-label { display: block; background: white; padding: 10px; margin: 5px 0; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; transition: 0.2s; }
+        .option-label:hover { background: #f0f7ff; }
+        input[type="radio"] { margin-right: 10px; }
+
+        .btn { padding: 12px 25px; border-radius: 50px; border: none; cursor: pointer; font-weight: bold; }
+        .success-btn { background: var(--success); color: white; width: 100%; margin-top: 20px; }
+
+        /* Styling for the Code Playground */
+        .playground-container { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; border: 2px solid #ddd; border-radius: 15px; overflow: hidden; }
+        .editor-header { background: #2c3e50; color: white; padding: 10px; font-weight: bold; display: flex; justify-content: space-between; }
+        .playground-main { display: flex; height: 300px; background: #eee; }
+        #html-input { flex: 1; border: none; padding: 15px; font-family: 'Courier New', monospace; font-size: 14px; background: #1e1e1e; color: #d4d4d4; resize: none; outline: none; }
+        #code-output { flex: 1; border: none; background: white; }
+
+        /* Full Screen Mode for Playground */
+.full-screen-playground {
+    position: fixed !important;
+    top: 0; left: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999;
+    background: white;
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+.full-screen-playground .playground-main { height: calc(100vh - 50px) !important; }
+
+
+    </style>
+</head>
+<body>
+
+    <div id="front-page">
+        <h1>Introduction To Web Design</h1>
+        <div class="bio-card">
+            <div style="font-size: 2rem;">👨‍🏫</div>
+            <h3>Hello Students,  I'm Mr.Whyte your instructor and I welcome you on this journey or Learning and understanding the basic concepts of HTML, This will be a fun ride and I hope you all will enjoy.</h3>
+            <p>Welcome! Pass every Multiple Choice question to unlock the next module.</p>
+            <button onclick="localStorage.clear(); location.reload();" style="background:none; color:white; cursor:pointer; border:1px solid white; padding:5px; border-radius:5px; margin-top:10px;">Reset Progress</button>
+        </div>
+        <button class="btn" style="background:var(--success); color:white;" onclick="enterClassroom()">ENTER CLASSROOM ➔</button>
+    </div>
+
+    <nav id="navbar"><button class="btn" style="background:var(--primary); color:white;" onclick="exitClassroom()">🏠 Home</button></nav>
+
+    <div id="classroom">
+        <div id="progress-bar"><div id="fill"></div></div>
+        <div class="module-grid" id="grid-root"></div>
+    </div>
+    <div class="card game-card" onclick="openHangman()" style="border-top: 8px solid #f1c40f;">
+        <span style="font-size: 2.5rem;">🎮</span>
+        <h3>Bonus: Hangman</h3>
+        <p>Practice your HTML terms!</p>
+    </div>
+
+    <div id="overlay">
+        <div class="content-window">
+            <button onclick="document.getElementById('overlay').style.display='none'" style="float:right; cursor:pointer; background:none; border:none; font-size:1.5rem;">✖</button>
+            <div id="lesson-content"></div>
+        </div>
+    </div>
+    <a href="https://wayground.com/admin/activity/classic/69e7d0061e4e7f6f1075e4e0">https://wayground.com/join?gc=360901&source=liveDashboard</a>
+    <script>
+        const moduleDetails = {
+            1: { 
+                title: "Introducing HTML", 
+                info: "<h3>Module 1</h3><p><b>HTML stands for HyperText Markup Language</b>, It was created by Tim Berners-Lee in 1989.<br>HTML is the standard markup language for creating webpages.<br> HTML describes the structure of creating Web pages. <br> HTML elements tells the browser how to display the content. </p>", 
+                video: "module1.mp4",
+                questions: [
+                    { q: "Who invented HTML?", options: ["Steve Jobs", "Tim Berners-Lee", "Bill Gates"], correct: 1 },
+                    { q: "What year was it invented?", options: ["1985", "1989", "2001"], correct: 1 },
+                    { q: "What does HTML stands for?", options:["Hype Texter Makeup Language", "HyperText Markup Language", "Home Typing Modern Language"], correct: 1},
+                    { q: "What is one of the purpose of HTML?", options: ["HTML elements tells the browser how to display the content.", "To watch movies", "To print documents"], correct: 0}
+
+                ]
+            },
+            2: { 
+                title: "Basic Structure Of an HTML code", 
+                info: "<h3>Module 2</h3><p>Every HTML (HyperText Markup Language) has to declared as a <b>&lt!DOCTYPE html&gt</b>, This allows the browser to know what type of file it is working with. <br> The <b>&lt!DOCTYPE html&gt</b> declaration is at the top of every HTML document, It only appears once (before any other HTML tags).<br> the <b>&lttitle&gt</b> tag won't be displayed in the webpage, It will be at the top of the webpage, That's why it's called the TITLE. <br> Here's a sample code of a basic HTML structure,<br>&lt!DOCTYPE html&gt <br>&lthtml&gt <br>&lthead&gt <br>&lttitle&gtPage Title&lt;/title&gt <br>&lt;/head&gt <br>&ltbody&gt <br>&lth1&gtThis is a Heading&lt;/h1&gt <br>&ltp&gt This is a paragraph. &lt;/p&gt <br>&lt;/body&gt <br>&lt;/html&gt <br>In the next module I will teach you guys how to try it yourselves.</p>", 
+                video: "module2.mp4",
+                questions: [
+                    { q: "What is the purpose of the &lt;!DOCTYPE html&gt declaration?", options: ["To create a heading", "To tell the browser what type of document it is","To display text on the page", "To link CSS file"], correct: 1 },
+                    { q: "Where should the &lt;!DOCTYPE html&gt; declaration be placed in an HTML document?", options: ["At the bottom of the page", "Inside the &lt;body&gt; tag", "At the top of the document before any HTML tags", "Inside the &lt;head&gt; tag"],correct:2 },
+                    { q: "How many times should the &lt;!DOCTYPE html&gt declaration appear in a document?", options: ["Once","Twice","Every time a new section starts", "It is optional"], correct: 0 },
+                    { q: "Where is the content of the &lt;title&gt; tag displayed?", options: ["Inside the webpage body", "At the bottom of the page", "Inside the paragraph", "On the browser tab or top of the webpage window"], correct: 3}
+                ]
+            },
+            3: { 
+                title: "How to open an HTML document", 
+                info: "<h3>Module 3</h3><p>Open a Text Editor <b>(Notepad, Notepad++, Visual Editor)</b>. <br> Write your HTML code. <br>Save the HTML code, Select File > Save as, name the file <b>“whatever.html”</b>, (suggestion: index.html).<br>View The HTML Page in Browser. (Open the saved HTML file in your default browser (double click on the file, or right-click and choose ('Open with'). </p>", 
+                video: "module3.mp4",
+                questions: [
+                    { q: "What is the first step in creating an HTML page?", options: ["Open a web browser", "Open a text editor", "Save the file", "Add images"], correct: 1},
+                    { q: "What file extension should you use when saving an HTML file?", options:[".docx", ".txt",".html",".jpg" ], correct: 2},
+                    { q: "How can you view your HTML page after saving it?", options:["Upload it to the internet", "Print the file", "Open it in a browser by double-clicking or using 'Open with'"], correct:2}
+                ]
+            },
+            4: { 
+                title: "HTML elements", 
+                info:` <h3>Module 4</h3><p>The HTML element is everything from the start tag to the end tag.Here’s an example of how an HTML element would look:<br> &lt;tagname&gt; Content goes here……&lt;/tagname&gt; <br>Examples of common HTML elements:<br>&lt;title&gt; My First Website &lt;/title&gt; <br>&lt;h1&gt; My First Heading &lt;/h1&gt; <br>&lt;p&gt; My First paragraph &lt;/p&gt;</p>
+                <h4>Most common HTML elements and their purpose:</h4>
+                <p><b> &lt;html&gt;</b> - 'Root element and it Defines the root of an HTML document.'
+                <br> <b>&lt;head&gt;</b> - 'Contains metadata/information for the document.'
+                <br> <b>&lt;body&gt;</b> - 'Defines the document's body.'
+                <br> <b>&lt;h1&gt; to &lt;h6&gt;</b> - 'Define HTML headings.'
+                <br> <b>&lt;p&gt;</b> - 'Defines a paragraph.'
+                <br> <b>&lt;img&gt;</b> - 'Defines an image.'
+                <br> <b>&lt;a&gt;</b> - 'Defines a hyperlink.'
+                <p><b>NOTE:</b> Some HTML elements have no content (like the &lt;br&gt; element). These elements are called empty elements. Empty elements do not have an end tag!</p>
+                <p> It is key to note that their is alot!! of html elements, these elements are the most basic and commonly used elements.
+                 `
+                ,
+                video: "module4.mp4",
+                questions: [
+                    { q:"What is an HTML element?", options: ["Only the opening tag", "Only the closing tag", "Everything from the start tag to the end tag", "Only the content inside"], correct: 2 },
+                    { q:"Which of the following is the correct structure of an HTML element?", options: ["&lt;tagname&gt; Content &lt;/tagname&gt;", "&lt;tagname Content /tagname&gt;", "&lt;tagname&gt; Content &lt;tagname&gt", "Content &lt;tagname&gt; &lt;/tagname&gt;"], correct:0},
+                    { q:"What is the purpose of the &lt;head&gt; element?", options:["Displays content on the webpage","Contains metadata/information about the document", "Creates headings", "Add images"], correct:1},
+                    { q:"Which HTML element is used to define a paragraph?", options:["&lt;h1&gt;", "&lt;a&gt;", "&lt;p&gt;","&lt;img&gt;"], correct:2}
+                ]
+            },
+            5: { 
+                title: "HTML Lists", 
+                info: `<h3>Module 5</h3>
+                <p>HTML lists allows for a set of related items to be listed in a group</p>
+                <br> There's ordered lists and unordered lists. 
+                <br> Ordered Lists: 'An ordered list starts with the &lt;ol&gt; tag. Each list item starts with the &lt;li&gt; tag.'
+                <br> For ordered lists the items will be marked with numbers by default.
+                <br> Here's an example of an ordered list code (try it on your end to see it work)
+                <br> &lt;ol&gt;
+                <br> &lt;li&gt;Coffee&lt;/li&gt;
+                <br> &lt;li&gt;Tea&lt;/li&gt;
+                <br> &lt;li&gt;Milk&lt;/li&gt;
+                <br> &lt;/ol&gt;
+                <br>
+                <br> Unordered Lists: 'An unordered list starts with the &lt;ul&gt; tag. Each list item starts with the &lt;li&gt; tag.'
+                <br> For unordered lists the items will be marked with bullets (small black circles) by default.
+                <br> Here's an example of an unordered list code (try it on your end to see it work)
+                <br> &lt;ul&gt;
+                <br> &lt;li&gt;Coffee&lt;/li&gt;
+                <br> &lt;li&gt;Tea&lt;/li&gt;
+                <br> &lt;li&gt;Milk&lt;/li&gt;
+                <br> &lt;/ul&gt;
+                `, 
+                video: "module5.mp4",
+                questions: [
+                    { q: "What is the purpose of HTML lists?", options: ["To create images", "To display videos", "To style text", "To group related items together"], correct: 3 },
+                    { q: "Which tag is used to create an ordered list in HTML?", options:["&lt;ul&gt;", "&lt;li&gt;", "&lt;ol&gt;"], correct:2},
+                    { q: "How are items displayed by default in an unordered list?", options: ["With numbers", "With letters","With bullets (small black circles)", "With no markers"], correct:2 }
+                ]
+            },
+            6: { 
+                title: "HTML links", 
+                info: `<h3>Module 6</h3>
+                <p>Links are found in nearly all web pages. Links allow users to click their way from page to page.</p>
+                <p>HTML links are hyperlinks, you can click on a link and jump to another document, when you hover your mouse over a link, your mouse arrow will turn into a little hand.
+                <br>The HTML &lt;a&gt; tag defines a hyperlink.
+                <br>
+                <p>The syntax for hyperlink is:<br>
+                <b> &lt;a&gt; href="url"><i>link text</i> &lt;/a&gt;</b></p>
+                The most important <b>attribute</b> of the &lt;a&gt; element is the <b><i>"href"</b></i> attribute, which indicates the link's destination. 
+                <br>
+                <br><b>NOTE: Attributes</b> provide <b>additional information</b> about elements.
+                <br>Attributes are always specified in <b> the start tag </b>
+                <br>Attributes usually come in name/value pairs like: <b>name="value" (&lt;a href = "url")</b>
+                <br><p>This is an example code of a hyperlink:
+                <b><br>&lt;a href="https://www.3schools.com/">Visit W3Schools.com!&lt;/a&gt;</p></b> `, 
+                video: "module6.mp4",
+                questions: [
+                    { q: "What is the purpose of links in HTML?", options: ["To change text color", "To allow users to move from one page to another", "To insert images", "To create headings"], correct: 1 },
+                    { q: "Which HTML tag is used to define a hyperlink?", options: ["&lt;link&gt", "&lt;href&gt;", "&lt;a&gt;","&lt;url&gt;"],correct:2 },
+                    { q: "What does the <b>href</b> attribute specify in a hyperlink?", options: ["The color of the link", "The size of the text", "The font style", "The destination of the link"], correct: 3},
+                    { q: "Where are attributes placed in an HTML element?", options:["Inside the closing tag", "Inside the start (opening) tag", "After the content", "Outside the element"],correct:1}
+                ]
+            },
+            7: { 
+                title: "HTML images", 
+                info: `<h3>Module 7</h3><p>
+                The HTML &lt;img&gt; tag is used to embed an <b>image</b> in a web page. </p>
+                <p>Images technically aren't inserted into a webpage, images are linked to web pages. The &lt;img&gt practically creates a holding space for the referenced image.</p>
+                <p>NOTE:</b> The &lt;img&gt; tag is empty, It contains attributes ('which was mentioned in the earlier module') only, and it does not have a closing tag.</p>
+                The &lt;img&gt tag has two required attributes, these are:
+                <br> src - 'Specifies the path to the image'
+                <br> alt - 'Specifies an alternate text for the image.'
+                <p> Here's the syntax:<br>
+                <b>&lt;img src="url" alt="alternatetext"&gt;</b></p>
+                <p> This is an example code for a image:<br>
+                <b>&lt;img src="img_chania.jpg" alt="Flowers in Chania"&gt;</b></p>
+                <p>NOTE:</b> The "src" name must be the same as what is saved on your device, If it's not the same then an image won't show and the browser will display the "alt" attribute.</p>
+                For the image size, you can use the "width" and "height" attributes to change the size of the images.
+                <br> Here's an example code for this:
+                <br> <b>&lt;img src="img_girl.jpg" alt="Girl in a jacket" width="500" height="600"&gt;</b>
+                <br>
+                <br> The "width" and "height" attributes always define the width and height of an image in pixels. It is very important to specify the "width" and "height" of an image, because if it's not specified the webpage might flicker while it loads.`, 
+                video: "module7.mp4",
+                questions: [
+                    { q: "What is the purpose of the &lt;img&gt; tag in HTML?", options: ["To create a hyperlink", "To embed an image in a web page", "To format text", "To create a list"], correct: 1 },
+                    { q: "Why is the &lt;img&gt; tag considered an empty element?", options: ["It has no attributes", "It cannot display images", "It has no content and no closing tag", "It must be placed in the <head>"], correct:2},
+                    { q: "What does the src attribute in an &ltimg&gt tag specify?", options: ["The image size", "The alternate text","The path to the image","The image color"], correct:2},
+                    { q: "What happens if the image file name in the src attribute is incorrect?",options:["The browser crashes", "The image still loads", "Nothing happens","The browser displays the text from the alt attribute"], correct:3},
+                    { q: "Why is it important to specify width and height for an image?", options:["To prevent the webpage from flickering while loading", "To make the image colorful","To add a border to the image", "To create a hyperlink"], correct:0}
+                ]
+            },
+            8: { 
+                title: "HTML styles", 
+                info: `<h3>Module 8</h3><p> The HTML style attribute is used to add styles to an element, such as color, font, size, and more. </p>
+                <p> Setting the style of an HTML element, can be done with the "style" attribute.</p>
+                The HTML <b>style</b> attribute has the following syntax:
+                <br><b> &lt;tagname style=<i>"property:value;"</i>&gt;</b>
+                The <i>property</i> is a CSS property. The <i>value</i> is a CSS value.
+                <br><b>NOTE:</b> CSS is a completely different Language, we will only touch the surface as it is important for you to master HTML before you can get fully involved in CSS.
+                <h3> Different Styles and Their functions</h3>
+                <br> <b>Background Color</b> - The "background-color" property defines the background color for an HTML element.
+                Example of a background-color syntax:
+                &lt;body style="background-color:powderblue;"&gt;
+                <br><b>Text Color</b> - The "color" property defines the text color for an HTML element.
+                Example of a Text Color syntax:
+                <br> &lt;h1 style="color:blue;"&gt;This is a heading&lt;/h1&gt;
+                <br> &lt;p style="color:red;"&gt;This is a paragraph.&lt;/p&gt;
+                <br><b>Fonts</b>- The "font-family" property defines the to be used for an HTML element.
+                Example of a font-family syntax:
+                <br>&lt;h1 style="font-family:verdana;"&gt;This is a heading&lt;/h1&gt;
+                <br>&lt;p style="font-family:courier;"&gtThis is a paragraph.&lt;/p&gt;
+                <br><b>Text Size</b>- the "font-size" property defines the text size for an HTML element: 
+                Example of a font-size syntax:
+                <br>&lt;h1 style="font-size:300%;"&gt;This is a heading&lt;/h1&gt;
+                <br>&lt;p style="font-size:160%;"&gt;This is a paragraph.&lt;/p&gt;
+                <br><b>Text Alignment</b> - the "text-align" property defines the horizontal text alignment for an HTML element:
+                Example of a text-align syntax:
+                <br>&lt;h1 style="text-align:center;"&gt; Centered Heading&lt;/h1&gt;
+                <br>&lt;p style="text-align:center;"&gt; Centered paragraph.&lt;/p>&gt;`, 
+                
+                video: "module8.mp4",
+                questions: [
+                    { q: "What is the purpose of the HTML style attribute?", options: ["To create links", "To add styles like color and font to an element", "To insert images", "To create lists"], correct: 1 },
+                    { q: "What is the correct syntax for using the style attribute?", options: ["&lt;tagname style=''property:value&gt;''", "&lt;tagname style(property:value)&gt;", "&lt;tagname style=property:value&gt;", "&lt;tagname property=''value''&gt;"], correct: 0 },
+                    { q: "Which property is used to change the background color of an element?", options: ["color", "background-color", "font-size", "text-align"], correct: 1 },
+                    { q: "Which property is used to change the text color?", options: ["font-family", "text-style", "color","background"], correct: 2 },
+                    { q: "What does the font-family property do?", options: ["Changes text size", "Changes text alignment", "Defines the font used for text","Changes background color"], correct: 2 },
+                    { q: "Which property is used to change the size of text?", options: ["font-style", "text-size", "size","font-size" ], correct: 3 },
+                    { q: "What does the text-align property control?", options: ["The font type", "The text color", "The horizontal alignment of text","The background color"], correct: 2 }
+                ]
+            }
+            
+        };
+
+        let completed = JSON.parse(localStorage.getItem('html_mcq_save')) || [];
+        let activeId = null;
+
+        function enterClassroom() {
+            document.getElementById('front-page').style.transform = 'translateY(-100%)';
+            document.getElementById('classroom').style.display = 'block';
+            document.getElementById('navbar').style.display = 'flex';
+            renderGrid();
+        }
+
+        function exitClassroom() {
+            localStorage.removeItem('currentView');
+            localStorage.removeItem('openModule'); // Forget open lesson on manual exit
+            document.getElementById('front-page').style.transform = 'translateY(0%)';
+        }
+
+        function renderGrid() {
+            let html = '';
+            for (let i = 1; i <= 8; i++) {
+                const isLocked = i > 1 && !completed.includes(i - 1);
+                html += `<div class="card ${isLocked ? 'locked' : ''}" onclick="${isLocked ? '' : `openMod(${i})`}">
+                    <h3>Module ${i}</h3><p>${moduleDetails[i].title}</p>
+                </div>`;
+            }
+            document.getElementById('grid-root').innerHTML = html;
+            document.getElementById('fill').style.width = (completed.length / 8 * 100) + '%';
+        }
+
+        function openHangman() {
+    // Inject the game window into the overlay
+    document.getElementById('lesson-content').innerHTML = `
+        <button class="close-btn" onclick="closeMod()">✖</button>
+        <h2>HTML Hangman Challenge</h2>
+        <div style="height: 750px; width: 100%; border-radius: 25px; overflow: hidden; border: 2px solid #ddd;">
+            <!-- Point src to your hangman folder's index file -->
+            <iframe src="hangman/hangman.html" style="width: 100%; height: 100%; border: none;" title="Hangman Game"></iframe>
+        </div>
+    `;
+    // Show the overlay
+    document.getElementById('overlay').style.display = 'flex';
+}
+
+        // Function to render code into the preview box
+        function runCode() {
+            const htmlCode = document.getElementById("html-input").value;
+            const output = document.getElementById("code-output").contentWindow.document;
+            output.open();
+            output.write(htmlCode);
+            output.close();
+        }
+
+// Function to put a default code template in the editor
+        function loadExampleCode() {
+            const template = `<!DOCTYPE html>\n<html>\n<body>\n  <h1>Try it yourself!</h1>\n  <p>Type some HTML here...</p>\n</body>\n</html>`;
+            document.getElementById("html-input").value = template;
+            runCode();
+        }
+
+        function clearCode() {
+            const input = document.getElementById("html-input");
+            if (input) {
+             input.value = ''; // Sets the text area to blank
+            runCode();        // Clears the preview window too
+         }
+        }
+
+        function toggleFullScreen() {
+            const pg = document.querySelector('.playground-container');
+            pg.classList.toggle('full-screen-playground');
+            // Change button text based on state
+            const btn = document.getElementById('fs-btn');
+            btn.innerText = pg.classList.contains('full-screen-playground') ? 'Exit Full Screen' : 'Full Screen';
+        }
+
+        function openMod(id) {
+            activeId = id;
+            localStorage.setItem('openModule', id);
+            const data = moduleDetails[id];
+
+        let quizHtml = data.questions.map((item, qIdx) => `
+            <div class="quiz-item">
+            <p><b>Q${qIdx+1}:</b> ${item.q}</p>
+            ${item.options.map((opt, oIdx) => `<label style="display:block;"><input type="radio" name="q${qIdx}" value="${oIdx}"> ${opt}</label>`).join('')}
+            </div>`).join('');
+
+        let playgroundHtml = '';
+            if (id !== 1 && id !== 3) {
+         playgroundHtml = `
+            <h3>💻 Code Playground</h3>
+            <div class="playground-container">
+                <div class="editor-header">
+                    <span>HTML Editor</span>
+                    <div>
+                        <button id="fs-btn" onclick="toggleFullScreen()" style="cursor:pointer; font-size:12px; margin-right:5px; background:#9b59b6; color:white; border:none; border-radius:3px; padding:2px 8px;">Full Screen</button>
+                        <button onclick="clearCode()" style="cursor:pointer; font-size:12px; margin-right:5px; background:#e74c3c; color:white; border:none; border-radius:3px; padding:2px 8px;">Clear</button>
+                        <button onclick="loadExampleCode()" style="cursor:pointer; font-size:12px; background:#4a90e2; color:white; border:none; border-radius:3px; padding:2px 8px;">Reset</button>
+                    </div>
+                </div>
+                <div class="playground-main">
+                    <textarea id="html-input" onkeyup="runCode()" placeholder="Write HTML here..."></textarea>
+                    <iframe id="code-output"></iframe>
+                </div>
+            </div>`;
+    }
+
+         document.getElementById('lesson-content').innerHTML = `
+        <h2>${data.title}</h2>
+        <div class="info-content">${data.info}</div>
+        
+        <!-- VIDEO NOW ABOVE PLAYGROUND -->
+        <div class="video-box"><video controls><source src="${data.video}" type="video/mp4"></video></div>
+        
+        ${playgroundHtml}
+        
+        <div id="quiz-area">${quizHtml}</div>
+        <button class="btn success-btn" onclick="checkMCQ()" style="width:100%; background:var(--success); color:white; margin-top:20px; padding:15px; border-radius:10px; cursor:pointer; font-weight:bold; border:none;">Submit Quiz</button>
+    `;
+
+        document.getElementById('overlay').style.display = 'flex';
+
+        if (id !== 1 && id !== 3) {
+        loadExampleCode();
+    }
+}
+
+
+
+
+        function checkMCQ() {
+            const questions = moduleDetails[activeId].questions;
+            let allCorrect = true;
+
+    // Loop through every question in the module
+        questions.forEach((q, idx) => {
+        // Targets the radio button selected for THIS specific question (q0, q1, etc.)
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        
+        // Check if the student selected the correct index (0, 1, or 2)
+        if (!selected || parseInt(selected.value) !== q.correct) {
+            allCorrect = false;
+        }
+    });
+        
+
+            if (allCorrect) {
+                if(!completed.includes(activeId)) completed.push(activeId);
+                localStorage.setItem('html_mcq_save', JSON.stringify(completed));
+                alert("🌟 Perfect! You've unlocked the next module.");
+                document.getElementById('overlay').style.display = 'none';
+                renderGrid();
+                if(completed.length === 8) confetti({ particleCount: 200, spread: 70 });
+            } else {
+                alert("Some answers are incorrect. Please try again!");
+            }
+        }
+            function resetEverything() {
+            if(confirm("Reset all progress?")) { localStorage.clear(); location.reload(); }
+        }
+
+        // --- RELOAD CHECK (THE MEMORY GATEKEEPER) ---
+            window.onload = function() {
+            const lastView = localStorage.getItem('currentView');
+            const lastOpenMod = localStorage.getItem('openModule');
+
+            if (lastView === 'classroom') {
+                // Instantly show classroom
+                document.getElementById('front-page').style.display = 'none';
+                document.getElementById('classroom').style.display = 'block';
+                document.getElementById('navbar').style.display = 'flex';
+                renderGrid();
+
+                // Instantly re-open the module they were looking at
+                if (lastOpenMod) {
+                    openMod(parseInt(lastOpenMod));
+                }
+        
+    document.getElementById('overlay').style.display = 'flex';
+}
+            }
+        
+    </script>
+</body>
+</html>
